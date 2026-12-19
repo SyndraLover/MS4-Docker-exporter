@@ -1,0 +1,44 @@
+
+version: "3.8"
+
+services:
+    musescore_webtop:
+      # For more env vars and help> https://docs.linuxserver.io/selkies/
+        environment:
+          - PUID=1000
+          - PGID=1000
+          - TZ=${TZ}
+        container_name: musescore
+        command: bash
+        build:
+          context: .
+          dockerfile_inline: |
+            FROM ghcr.io/linuxserver/baseimage-selkies:alpine325
+            RUN apk add musescore
+            ENV NO_GAMEPAD=true NO_WEBCAM=true NO_STEAM=true SELKIES_FRAMERATE="24" PIXELFLUX_WAYLAND=true TITLE=Musescore
+        ports:
+            - '3001:3001'
+        volumes:
+          - musescore_webtop:/config
+          #- /path/to/musescore_projects:/config/Desktop
+        shm_size: 1gb
+        tty: true
+        stdin_open: true
+        devices:
+            - /dev/dri
+        #networks:
+        #  - traefik
+        #labels:
+        #  - traefik.enable=true
+        #  - "traefik.http.routers.musescore.entrypoints=websecure"
+        #  - "traefik.http.routers.musescore.rule=Host(`musescore.example.com`)"
+        #  - "traefik.http.routers.musescore.tls.certresolver=le"
+        #  - "traefik.http.routers.musescore.tls=true"
+        #  - "traefik.http.services.musescore.loadbalancer.server.port=3000"
+
+volumes:
+  musescore_webtop:
+
+#networks:
+#  traefik:
+#    external: true
